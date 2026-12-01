@@ -1,61 +1,132 @@
-# 3D 建模与人物接入铁律（v4.2.0）
+# 全类目建模规范（3D建模总专家 modeler）
 
-适用范围：所有需要地貌级地标、真人形角色、成规模人群的片子。
-归属：`modeler`（3D建模专家，第 3/5 步）→ `asset-supervisor` 复核 → `three-engineer` 评审。
+**信条：先搜真实资产，再谈建模；要么真实，要么不做。**
+覆盖 8 大类目，每类都必须有覆盖策略，不许留空。资产源见 `ASSET-SOURCES.md`。
 
-## 一、先搜后建（顺序不可颠倒）
+---
 
-1. **先搜**：`model-scout` 跨站找现成资产。首选 CC0 / 可商用、带骨骼与动画、贴图已烘焙。
-2. **搜不到或明显不达标才建**：`modeler` 按真实结构建模，并在 `src/geometry-spec.json`
-   记录参照来源（照片/图纸链接）与结构拆解（主结构 / 次结构 / 灯带 / 附属体量）。
-3. **禁止用胶囊 + 球当人**。人物要么用现成 rigged GLB，要么按真实人体比例建模；
-   必须有脸（五官或面部贴图）、有衣着、有骨骼与至少 Idle/Walk 两段动画。
+## 一、类目矩阵（C1–C8）
 
-## 二、现成人物库（已验证可用）
+### C1 自然环境与地形植被
 
-| 来源 | 地址 | 特征 | 适用 |
-|---|---|---|---|
-| gobkit 免费包 | `https://gobkit.com/api/free` → `glbs[]`（445 个，CC0） | 低模 Q 版、贴图烘焙含**完整脸部**（大眼/嘴/鼻）、每款 2.2k–4.4k 面、带 Idle/Walk/Run/Special | 中远景人群，数十至数百人同屏 |
-| grab3d | `https://grab3d.com/dl/<name>/<name>.glb` | CC0 高模（10–20MB，40 万面级） | 仅近景 1–3 人；SwiftShader 下会显著拖慢，需实测 |
+| 子类 | 首选真实资产 | 程序化方案（兜底） |
+|---|---|---|
+| 地形/山地/悬崖 | Poly Haven `coastal_cliff_01/02`、`coast_line_01/02` | 高度图 + PlaneGeometry 位移；真实 DEM 数据 |
+| 岩石/山石 | Poly Haven `boulder_01`、`coast_rocks_01..05`（37 个） | IcosahedronGeometry + 噪声位移 |
+| 树木/花草 | Poly Haven plants 57 个（`anthurium_botany_01` 等） | 分形枝干 + alpha 贴图叶片 |
+| 水面/海洋 | — | **Gerstner 波**顶点位移 + 法线扰动 + 反射 |
+| 云/星空/天体 | NASA 行星模型 | 球体 + 真实行星贴图；星空用 Points |
+| 冰川 | Poly Haven nature 类 | 半透 transmission + 次表面近似 |
 
-人群片选库原则：优先**纯市民**（学生/店员/外卖/上班族），避开职业道具型（喇叭/牌子/伞），
-否则几十人同屏会像"举牌游行"。
+**水面铁律**：禁止真 SPH 流体求解（软渲染必死）。用解析 Gerstner 波：
+`y = Σ A_i * sin(k_i·(x,z) - ω_i*t + φ_i)`，3–5 个波叠加即可。
 
-## 三、必须做的 5 个数值修正（漏一个画面就废）
+### C2 载具、工业、设备
 
-1. **单位归一化**：gobkit 模型总高仅 0.13–0.18 单位。必须
-   `unitScale = 目标身高(1.72) / bbox高度`，否则人只有十几像素，像彩色小点。
-2. **脚底落地**：模型原点多在**身体中心**，直接放 `y=0` 会有一半埋进地里，看起来像"躺着"。
-   每个实例 `updateMatrixWorld(true)` 后算 `Box3`，再 `position.y -= bbox.min.y`。
-3. **朝向**：gobkit/多数 GLB 默认朝 **+Z**（正对镜头）。再加 `rotation.y = Math.PI`
-   会让全员背对镜头 → 用户直接反馈"没有脸"。只有走路者才转 `±PI/2` 朝行进方向。
-4. **动画选段**：同一模型库里 Idle 姿态不一致（部分为卧姿/蹲姿）。
-   人群场景优先 `Walk` + `Special`（都是站立），避免用 Idle 导致"一片躺倒"。
-5. **确定性**：`mixer.setTime(t + offset)`，禁 `Date.now`/`requestAnimationFrame`，
-   保证 `seek(frame)` 可重放、可并行渲染。
+| 子类 | 首选真实资产 |
+|---|---|
+| 汽车 | **three.js `ferrari.glb`**（1.68MB，完整车漆 PBR）；Khronos `ToyCar`（5.4MB） |
+| 飞机/飞船/航天器 | NASA-3D-Resources（Apollo Lunar Module、各类卫星，免费无版权） |
+| 工业零件/工具 | Poly Haven industrial 98 个（`bench_vice_01`、`adjustable_wrench`、`bolt_cutters_01`） |
+| 容器/管道 | Poly Haven containers 68 个（`Barrel_01/02/03`、`ammo_box`） |
+| 机器人 | three.js `RobotExpressive.glb`（多段动画）；Khronos `BrainStem` |
+| 数字孪生/钢结构 | 程序化参数化（梁柱截面 + 阵列），按真实图纸尺寸 |
 
-## 四、地标建模（以广州塔为例）
+**车漆必须用清漆**：`clearcoat: 1, clearcoatRoughness: 0.06`，否则像塑料玩具车。
 
-- 结构拆解：24–28 根钢柱抗扭双曲面格构（奇偶柱扭向相反）→ 腰最细 → 两端外扩；
-  两处观景平台环舱；顶部锥形天线 + 航空障碍灯；**底部必须有裙楼基座**与地面相接。
-- 轮廓函数用双段 smoothstep：底部宽 → 腰最细（t≈0.46）→ 顶部略外扩，
-  比例控制在腰宽:总高 ≈ 1:20～1:24（更细会像竹竿/编织篮）。
-- 灯带：格构逐顶点 LED 渐变（青蓝主调 + 彩色环带），外皮半透明低 opacity，
-  避免整塔发白像"白网"。
+### C3 道具静物
 
-## 五、场景级联调（会连带炸的两个坑）
+Poly Haven props 176 + furniture 85 + electronics 32，全部真实扫描。
+Khronos 补充：`DamagedHelmet`（PBR 标杆）、`SheenChair`（绒感）、`Avocado`/`MandarinOrange`（食物）、
+`Corset`（织物）、`Lantern`（玻璃+金属）、`IridescenceAbalone`（虹彩）。
 
-1. **雾的远平面**：`new THREE.Fog(color, near, far)` 的 `far` 必须大于"最远主体距离"。
-   相机拉到 30 m 外、雾 far=34 会把地标吞成灰影——改 `far = 最远距离 × 1.6`。
-2. **接地阴影**：人群只靠环境光会"飘"。用一张径向渐变 CanvasTexture 做 `InstancedMesh`
-   贴地暗斑（一次 draw call），opacity 0.5–0.6，别压太黑。
-3. **景深分层**：人群沿 -Z 铺开 8–13 m，近景允许被人潮裁掉下半身，形成"人海淹没镜头"；
-   中景完整人物 160–240 px 高才有"人在现场"的实感。
+**食物/器皿是超写实试金石**：优先真实扫描，程序化几乎不可能像。
 
-## 六、验收清单（modeler 自检 + chief-inspector 抽查）
+### C4 生物与奇幻生物
 
-- [ ] 地标：腰/顶/底比例合理，底部接地，天线不超总高 1/6，有基座
-- [ ] 人物：正面能看清脸、有衣着、腿脚完整、脚底贴地不悬空
-- [ ] 人群：全部站立姿态，走路者朝向正确，无穿模成"玩偶堆"
-- [ ] 性能：同屏实例面数 + draw call 记录在 `modeler-report.json`
-- [ ] 确定性：同一帧号两次渲染像素一致
+| 子类 | 首选 |
+|---|---|
+| 带动画动物 | three.js `Horse.glb`/`Flamingo.glb`/`Parrot.glb`/`Stork.glb`；Khronos `Fox`（Survey/Walk/Run） |
+| 昆虫/鱼类/恐龙 | gobkit `insect001/002`（60）、`dino`（10）、`animal*`（约 110）— **T2 低模，仅远景** |
+| 怪物/神兽 | gobkit `minion`、`human006/010` 兽人系列 — T2 |
+| 写实生物近景 | 需真实扫描源；找不到必须书面说明，不得用低模冒充 |
+
+### C5 科学可视化
+
+| 子类 | 方案 |
+|---|---|
+| 分子/晶体 | 真实结构数据（PDB/CIF）→ 球棍/空间填充；数据驱动，**这是 T3 的正当用途** |
+| 解剖/器官 | NIH 3D（`3d.nih.gov`）真实医学模型 |
+| 网络图/节点连线 | 程序化：力导向布局或固定坐标 + InstancedMesh 节点 + LineSegments 边 |
+| 图表/等高线 | 程序化，**必须标注数据来源**（info-designer 负责） |
+| 地球/地图 | 真实卫星贴图 + 球体；GeoJSON → 挤压几何 |
+| 数学曲面/扭结/分形 | 程序化参数方程（TorusKnot / ParametricGeometry），**T3 正当用途** |
+
+### C6 抽象视觉艺术
+
+全部 T3 程序化正当用途：几何抽象、光带、网格、流动曲面、环结、体积光结构。
+布料/软体见 `FX-SIMULATION.md`。**必须确定性**：相位纯函数，禁随机逐帧。
+
+### C7 人物
+
+**禁止胶囊 + 球。** 必须有脸、有衣着、有骨骼动画。
+
+- 风格化人群：gobkit 纯市民 14 款（见 ASSET-SOURCES.md 选片纪律）
+- 写实近景：需真实扫描人物资产；找不到必须书面说明并降级方案
+
+### C8 建筑地标
+
+- 现成：Khronos `Sponza`；three.js `LittlestTokyo.glb`（真实街区）
+- 自建：按真实结构参数化。广州塔模板：
+  - 24–28 根钢柱**抗扭双曲面格构**（奇偶柱扭向相反 → 斜交网格）
+  - 轮廓双段 smoothstep：底宽 → 腰最细（t≈0.46）→ 顶部略外扩
+  - **腰宽:总高 ≈ 1:20～1:24**（更细像竹竿/编织篮）
+  - 两处观景平台环舱 + 锥形天线（≤总高 1/6）+ 航空障碍灯
+  - **底部必须有裙楼基座接地**，否则悬空
+
+---
+
+## 二、人物接入五个必做数值修正（漏一个画面就废）
+
+1. **单位归一化**：gobkit 模型高仅 0.13–0.18。`unitScale = 1.72 / bboxHeight`。
+   不换算 → 人只有十几像素，像彩色小点。
+2. **脚底落地**：模型原点多在**身体中心**。`updateMatrixWorld(true)` 后算 Box3，
+   `position.y -= bbox.min.y`。不做 → 人一半埋进地里，看起来像躺着的玩偶堆。
+3. **朝向**：多数 GLB 默认朝 **+Z**（正对镜头）。**不要再加 `Math.PI`**。
+   加了 → 全员背对镜头，用户直接反馈「没有脸」。只有走路者转 `±PI/2` 朝行进方向。
+4. **动画选段**：同库 Idle 姿态不一致（部分卧姿/蹲姿）。
+   人群站立场景优先 `Walk` + `Special`，避免「一片躺倒」。
+5. **确定性**：`mixer.setTime(t + offset)`，禁 `update(delta)` 累积、禁 `Date.now`/`rAF`。
+
+诊断方法：单独渲染一个模型正面平视特写（不加动画），一眼看出是模型问题还是摆姿势问题。
+
+---
+
+## 三、场景级联调三条
+
+1. **雾 far** 必须 > 最远主体距离（建议 ×1.6），否则地标被吞成灰影。
+2. **接触阴影**：群像用 InstancedMesh 贴片（一次 draw call），见 LIGHTING-LOOKDEV.md §4。
+3. **景深分层**：人群沿 -Z 铺 8–13m，近景允许裁掉下半身；中景完整人物 160–240px 高才有现场感。
+   留白率 ≥0.25，否则糊成「玩偶堆」。
+
+---
+
+## 四、交付物
+
+| 文件 | 内容 |
+|---|---|
+| `src/category-coverage.json` | C1–C8 每类的元素清单与覆盖策略（真实 URL / 程序化理由） |
+| `src/geometry-spec.json` | 每主体尺寸/坐标/分段/材质槽/UV/LOD 三档/面数 |
+| `src/modeler-report.json` | 面数与 draw call 汇总、超预算减面方案 |
+
+---
+
+## 五、验收
+
+- [ ] C1–C8 全部有覆盖策略，无空类目
+- [ ] 英雄主体 T1 真实资产或按真实结构建模，禁止纯色 primitive
+- [ ] T2 低模只用于远景，近景不得冒充写实
+- [ ] 每主体 LOD 三档 + 面数/draw call 预算
+- [ ] 单位米制 / 朝向 +Z / 原点落底面
+- [ ] 人物五项数值修正全部落实
+- [ ] `19-asset-realism.py` 通过

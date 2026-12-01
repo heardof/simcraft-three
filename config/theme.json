@@ -171,7 +171,42 @@
       "standard": "特别吸引人、高级、专业审美水准",
       "coReviewWith": "总导演（每次画面变化由审美专家团 + 总导演共同审核）"
     },
-    "_可改": "场景数量/视觉风格由第3步专家定义，网格上限"
+    "_可改": "场景数量/视觉风格由第3步专家定义，网格上限",
+    "sceneConstructionRule": {
+      "enabled": true,
+      "rule": "每场八层 L0-L7 齐全，每元素 12 字段，禁止「等/其他/若干/一些」占位，数量写死",
+      "layers": [
+        "L0地形",
+        "L1英雄主体",
+        "L2中景",
+        "L3远景",
+        "L4道具",
+        "L5生活痕迹",
+        "L6大气",
+        "L7比例参照"
+      ],
+      "minNegativeSpace": 0.2,
+      "gate": "20-scene-audit.py"
+    },
+    "cameraMotionRule": {
+      "enabled": true,
+      "rule": "禁止只写「镜头推进」；必须给关键帧表+缓动+速度上限+景深+构图+轴线",
+      "speedCap": "25%画宽/秒",
+      "eyeHeight": 1.78,
+      "doc": "references/CAMERA-MOTION.md"
+    },
+    "transitionRule": {
+      "enabled": true,
+      "rule": "每个场景边界一条转场记录，含动机/时长/缓动/handles/实现参数；全片≥3种；闪白峰值≤1.6×",
+      "minTypes": 3,
+      "minHandles": 6,
+      "gate": "21-transition-audit.py"
+    },
+    "lookdevRule": {
+      "enabled": true,
+      "rule": "三点光+IBL+阴影参数齐全；雾far>最远主体距离；PBR色彩空间正确；后处理OutputPass在最后",
+      "gate": "22-lookdev-audit.py"
+    }
   },
   "step4_素材": {
     "assetTeam": {
@@ -212,7 +247,23 @@
         "4. 实测每张素材（亮度/色相/宽高比/主题相关性）",
         "5. 审美专家团审核素材是否高级、吸引人、贴合分镜，并检查'文字可素材化'是否达标",
         "6. 总导演再次审核素材（最终把关），驳回的素材重新寻找，直到通过"
-      ]
+      ],
+      "realismTierRule": {
+        "enabled": true,
+        "rule": "英雄主体与近景必须 T1 超写实真实资产；T2 低模只许进远景群像；T3 程序化仅限数学/数据/抽象或书面兜底",
+        "tiers": {
+          "T1": "贴图≥2k + PBR + ≥8k面（真实扫描/影视级）",
+          "T2": "风格化低模",
+          "T3": "程序化"
+        },
+        "verifiedSources": [
+          "https://api.polyhaven.com/assets?t=models",
+          "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/",
+          "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/",
+          "https://gobkit.com/api/free"
+        ],
+        "gate": "19-asset-realism.py"
+      }
     },
     "chiefDirectorReview": true,
     "elementRichness": {
@@ -388,7 +439,27 @@
     "coReview": "审美专家团 + 总导演共同审核每次画面变化",
     "subtitleCoReview": "字幕专家出规范 + 总导演终审",
     "approvalRequired": true,
-    "_说明": "每个闸门必须由对应专家审查通过才能进入下一步；画面每次变化审美专家团和总导演共同审核"
+    "_说明": "每个闸门必须由对应专家审查通过才能进入下一步；画面每次变化审美专家团和总导演共同审核",
+    "G-REAL": {
+      "script": "19-asset-realism.py 资产真实度",
+      "v5Only": true,
+      "note": "老项目无 scene-manifest.json 时降级 N/A"
+    },
+    "G-SCENE": {
+      "script": "20-scene-audit.py 置景完整性",
+      "v5Only": true,
+      "note": "老项目无 scene-manifest.json 时降级 N/A"
+    },
+    "G-TRANSITION": {
+      "script": "21-transition-audit.py 转场覆盖率",
+      "v5Only": true,
+      "note": "老项目无 scene-manifest.json 时降级 N/A"
+    },
+    "G-LOOKDEV": {
+      "script": "22-lookdev-audit.py 灯光材质后处理",
+      "v5Only": true,
+      "note": "老项目无 scene-manifest.json 时降级 N/A"
+    }
   },
   "_交互流程": {
     "userCheckpoints": [

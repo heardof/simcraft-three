@@ -1,5 +1,50 @@
 # Changelog
 
+## v5.0.0 (2026-12-01)
+
+### 专家团 22 → 32 人，11 部门：补齐十个关键缺口
+v4 把「运镜」并进动画总监、「场景道具」并进角色设计师，导致置景无人逐元素负责、运镜只写四个字；
+灯光/材质/特效/转场/绑定/性能/管线/合成八个专业岗位从来没有过人——这正是画面「假、塑料、不会动、渲染慢」的根因。
+
+新增岗位（各配施工规范与机器闸门）：
+- **set-dresser 场景置景总监**：八层 L0–L7 分解，每元素 12 字段，禁止「等/其他/若干」占位
+- **lighting-artist 灯光指导**：三点光 + HDRI IBL + 阴影参数 + 实用光源 + 曝光与雾
+- **material-artist 材质着色专家**：PBR 通道与色彩空间、清漆/绒感/透射/虹彩、做旧两档
+- **fx-artist 特效与仿真专家**：粒子/体积/流体/布料/软体，全部确定性纯函数
+- **cinematographer 摄影指导**（从动画总监拆出）：推进三段式 + 关键帧表 + 缓动库 + 景深 + 轴线
+- **transition-designer 转场设计师**：12 类转场库，每条含动机/时长/handles/实现参数
+- **rigger-animator 绑定与角色动画专家**：骨骼体检四项、接地、朝向、群像变异、口型
+- **perf-engineer 实时性能专家**：面数/draw call/纹理内存预算与单帧耗时实测、并行渲染方案
+- **asset-pipeline 资产管线专家**：格式转换、Draco/KTX2 压缩、单位朝向原点归一、许可台账
+- **compositor 合成与调色专家**：后处理栈顺序、Bloom/DOF/Grain、调色基准与确定性
+
+新增部门：场景部、工程部、合成部（引擎与 TD 从动画部移入工程部）。
+
+### modeler 升级为 3D 建模总专家（覆盖全类目）
+C1 自然环境地形植被 / C2 载具工业设备 / C3 道具静物 / C4 生物奇幻生物 /
+C5 科学可视化 / C6 抽象视觉艺术 / C7 人物 / C8 建筑地标，每类必须有覆盖策略。
+真实度分级 T1 超写实 / T2 风格化（仅远景）/ T3 程序化（数学·数据·抽象或书面兜底）。
+
+### 已实测核验的真实资产源（references/ASSET-SOURCES.md）
+- Poly Haven API：522 个真实摄影测量模型（CC0，1k–8k），nature 110 / props 176 / industrial 98 / plants 57
+- Khronos glTF-Sample-Assets：ToyCar 5.4MB、SheenChair 4.1MB、Fox、Sponza 等影视级 PBR（实测 200）
+- three.js 官方：ferrari.glb 1.68MB 真实跑车、LittlestTokyo.glb 4.13MB 真实街区、Horse/RobotExpressive
+- gobkit：445 个 CC0（人物/动物/昆虫/恐龙），低模仅远景
+- NASA-3D-Resources / NIH 3D：航天与医学模型（GitHub API 本环境 403，需逐个确认直链）
+
+### 四道新闸门（老项目自动降级 N/A，向后兼容）
+- **G-REAL** `19-asset-realism.py`：解析 GLB 实测面数/贴图分辨率/PBR/动画，英雄主体真实度红线
+- **G-SCENE** `20-scene-audit.py`：八层齐全、12 字段、零占位词、留白量化、落地率 ≥90%
+- **G-TRANSITION** `21-transition-audit.py`：边界覆盖率 100%、动机/handles、类型 ≥3 种、闪白 ≤1.6×
+- **G-LOOKDEV** `22-lookdev-audit.py`：灯光 rig、雾 far、色彩空间/uv2、后处理顺序与确定性 grain
+
+### 新增施工规范文档
+SCENE-CONSTRUCTION.md / CAMERA-MOTION.md / TRANSITIONS.md / LIGHTING-LOOKDEV.md /
+FX-SIMULATION.md / ASSET-SOURCES.md，MODELING.md 重写为全类目矩阵。
+
+### 调度修复
+visual-pm 输入补入八份新规格，确保交接单在所有规格产出之后生成（此前 PM 排在建模专家之前）。
+
 ## v4.2.0 (2026-12-01)
 
 ### 新增 3D 建模专家（21 → 22 人）

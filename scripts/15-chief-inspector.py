@@ -36,6 +36,21 @@ def gate_results(w):
                 gates[name] = "PENDING"
         else:
             gates[name] = "PENDING"
+
+    # v5.0.0 新增闸门：仅对 v5 项目强制（以 scene-manifest.json 为标志），
+    # 老项目（v4 及以前）无置景清单时不追溯判死，保持向后兼容。
+    v5 = os.path.exists(os.path.join(w, "src", "scene-manifest.json"))
+    for name, f in [
+        ("G-REAL", "asset-realism.json"), ("G-SCENE", "scene-audit.json"),
+        ("G-TRANSITION", "transition-audit.json"), ("G-LOOKDEV", "lookdev-audit.json"),
+    ]:
+        p = os.path.join(w, "src", f)
+        if os.path.exists(p):
+            gates[name] = load(p).get("verdict", "PENDING")
+        elif v5:
+            gates[name] = "PENDING"
+        else:
+            gates[name] = "N/A"
     return gates
 
 def asset_first_check(w):
@@ -110,7 +125,7 @@ def main():
         return
 
     # check / all
-    failed = [k for k, v in gates.items() if v not in ("PASS", "APPROVED")]
+    failed = [k for k, v in gates.items() if v not in ("PASS", "APPROVED", "N/A")]
     # Step0 隔离检查：老项目没有 isolation-report 不强制VETO（兼容历史项目），新项目必须有
     iso_ok = isolation or not os.path.exists(isolation_path)
     af = asset_first_check(w)
