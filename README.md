@@ -1,7 +1,7 @@
 # simcraft-three (my-3d-video)
 
-通用「视觉动画」生成技能：Three.js 真 3D + 动态图形，内置 21 人动画制作专家团队。
-A general-purpose visual-animation skill: real 3D via Three.js + motion graphics, with a built-in 21-expert animation production team.
+通用「视觉动画」生成技能：Three.js 真 3D + 动态图形，内置 22 人动画制作专家团队（含 3D 建模专家）。
+A general-purpose visual-animation skill: real 3D via Three.js + motion graphics, with a built-in 22-expert animation production team (incl. a 3D modeling expert).
 
 Fork 自 hearof-video（Remotion 管线改造为 Three.js），
 并整合 [simcraft](https://github.com/dotslashsimran/simcraft)（MIT，完整 vendored 于 `vendor/simcraft/`）。
@@ -14,9 +14,9 @@ Fork 自 hearof-video（Remotion 管线改造为 Three.js），
 
 ## 专家团队（config/production-team.json 单一事实源）
 
-8 部门 21 专家：制片人 / 总导演 / **视效项目经理** / 故事总监 / 领域专家 / 编剧 / 艺术总监 /
+8 部门 22 专家：制片人 / 总导演 / **视效项目经理** / 故事总监 / 领域专家 / 编剧 / 艺术总监 /
 角色与场景设计 / 分镜 / 动画总监 / 信息设计 / Three.js 引擎专家 / 技术动画 TD / 素材总监 /
-3D 模型搜寻 / PBR 材质搜寻 / 音频总监 / 剪辑 / 字幕 / 渲染交付 / 总检验。
+**3D 建模专家** / 3D 模型搜寻 / PBR 材质搜寻 / 音频总监 / 剪辑 / 字幕 / 渲染交付 / 总检验。
 
 - **设计↔代码单通道沟通**：视效项目经理产出交接单 `handoff-spec.json` 与差异台账 `design-code-diff.json`，设计师不直接改代码、TD 不擅改设计意图。
 - **专家调度**：`scripts/16-team-dispatch.py step|brief|roster` 生成任务书，宿主 Agent 用独立子代理逐岗派发。

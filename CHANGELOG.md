@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.2.0 (2026-12-01)
+
+### 新增 3D 建模专家（21 → 22 人）
+- 新增 `modeler`（3D建模专家/Geometry Artist），归 3D素材部，step [3,5]，reports_to asset-supervisor
+- 铁律：先搜后建；地标按真实结构（广州塔=抗扭双曲面格构+细腰+两端外扩+观景平台+天线+**裙楼接地**）；
+  人物必须有脸/衣着/骨骼动画，**禁止胶囊+球**；必须交出面数、draw call、LOD 预算
+- 产出 `src/geometry-spec.json`、`src/modeler-report.json`；新增 `references/MODELING.md`
+- 新增五个数值修正铁律（单位归一化/脚底 bbox 落地/朝向 +Z/动画选段/确定性 seek），
+  以及雾 far、接触阴影、景深分层三条场景级联调规则
+
+### 实战反哺（广州塔人潮片）
+- 现成人物库：gobkit `api/free`（CC0，445 个，贴图含完整五官）；人群选纯市民，避开职业道具型
+- 记录并固化了 6 个会让画面直接"废掉"的坑（模型 0.13 单位、原点在身体中心、加 PI 就背对镜头、
+  部分 Idle 为卧姿、雾 far 小于主体距离、地标无基座显悬空）
+
 ## v4.1.0 (2026-12-01)
 
 ### simcraft 整合（github.com/dotslashsimran/simcraft，MIT，vendored）

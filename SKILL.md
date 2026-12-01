@@ -1,7 +1,7 @@
 ---
 name: my-3d-video
-description: 通用「视觉动画」生成器（Three.js 真 3D + 动态图形）。覆盖科普/教学动画、数据可视化动画、品牌 MG 动效宣传片、仿真/流程演示动画；支持口播、无口播（音乐节拍驱动）、无缝循环（simcraft code-loop）三种模式；已整合 simcraft 技能包（vendor/simcraft，MIT）：循环渲染/接缝质检/冻结闪烁检测/爆款拆解/录音清理。渲染管线：Three.js/WebGL → Puppeteer 无头逐帧 seek 截帧 → ffmpeg h264+aac。内置 8 部门 21 位专家制作团队（制片人/总导演/视效项目经理/故事总监/领域专家/编剧/艺术总监/角色与场景设计/分镜/动画总监/信息设计/Three.js引擎专家/技术动画TD/素材总监/3D模型搜寻/PBR材质搜寻/音频总监/剪辑/字幕/渲染交付/总检验）；画面设计与写代码之间由视效项目经理（visual-pm）单通道沟通：设计→工程交接单 handoff-spec.json，实现→设计差异台账 design-code-diff.json。每位专家有提示词+任务+验收标准，由 16-team-dispatch.py 生成任务书、独立子代理派发，无一空座；总导演一票否决创意、总检验一票否决放行；用户只在 5 个节点拍板。触发：喊「my-3d-video」或说「做个视觉动画/3D动画/科普动画/数据动画/MG动效/流程演示动画」。
-version: 4.1.0
+description: 通用「视觉动画」生成器（Three.js 真 3D + 动态图形）。覆盖科普/教学动画、数据可视化动画、品牌 MG 动效宣传片、仿真/流程演示动画；支持口播、无口播（音乐节拍驱动）、无缝循环（simcraft code-loop）三种模式；已整合 simcraft 技能包（vendor/simcraft，MIT）：循环渲染/接缝质检/冻结闪烁检测/爆款拆解/录音清理。渲染管线：Three.js/WebGL → Puppeteer 无头逐帧 seek 截帧 → ffmpeg h264+aac。内置 8 部门 22 位专家制作团队（制片人/总导演/视效项目经理/故事总监/领域专家/编剧/艺术总监/角色与场景设计/分镜/动画总监/信息设计/Three.js引擎专家/技术动画TD/素材总监/3D模型搜寻/**3D建模专家**/PBR材质搜寻/音频总监/剪辑/字幕/渲染交付/总检验）；画面设计与写代码之间由视效项目经理（visual-pm）单通道沟通：设计→工程交接单 handoff-spec.json，实现→设计差异台账 design-code-diff.json。每位专家有提示词+任务+验收标准，由 16-team-dispatch.py 生成任务书、独立子代理派发，无一空座；总导演一票否决创意、总检验一票否决放行；用户只在 5 个节点拍板。触发：喊「my-3d-video」或说「做个视觉动画/3D动画/科普动画/数据动画/MG动效/流程演示动画」。
+version: 4.2.0
 license: MIT
 ---
 
@@ -38,7 +38,8 @@ license: MIT
 | | 角色与场景设计师 `character-designer` | 角色规格 + 每场背景/道具（原两岗合一） | 3 |
 | | 分镜师 `storyboard-artist` | 逐镜头：景别/构图/唯一焦点/画面文字/转场 | 3 |
 | | 素材总监 `asset-supervisor` | 统筹素材：2D 亲自找；汇总 3D素材部成果复核版权 | 4 |
-| **3D素材部** | 3D 模型搜寻 `model-scout` | 跨站搜现成 GLB/GLTF，禁止重复造轮子 | 4 |
+| **3D素材部** | **3D 建模专家 `modeler`** | **搜不到或不够用才建**：地标按真实结构建（广州塔=扭转双曲面格构+细腰+裙楼接地）、人物必须有脸有骨有动画；出 geometry-spec + 面数/LOD 预算 | 3,5 |
+| | 3D 模型搜寻 `model-scout` | 跨站搜现成 GLB/GLTF，禁止重复造轮子 | 4 |
 | | PBR 材质搜寻 `texture-scout` | CC0 PBR 三件套 + HDRI | 4 |
 | **动画部** | 动画总监 `animation-director` | 过程演示步骤表/缓动/焦点 + 兼运镜布局（camera-plan） | 3,5 |
 | | 信息设计 `info-designer` | 图表选型/逐步揭示/标注来源；仿真事件→视觉映射 | 3,5 |
@@ -55,6 +56,7 @@ license: MIT
 运镜布局→动画总监；声音设计→音频总监；完成片→剪辑师；适龄审片员→总导演。
 
 完整提示词与任务见 `references/TEAM-ROSTER.md`（由 `16-team-dispatch.py roster` 生成）。
+建模与人物接入的硬规则见 `references/MODELING.md`（先搜后建、朝向 +Z、脚底 bbox 落地、单位归一化、fog 远平面、接地裙楼）。
 
 ## 二、★ 视效项目经理协议（设计 ↔ 代码的单通道沟通）
 
@@ -142,6 +144,27 @@ license: MIT
 - **真实材质**（texture-scout）：ambientCG/Poly Haven CC0 PBR 三件套（1k–2k）+ HDRI。
 - 许可红线：CC0 直接用；CC-BY 署名进 credits.json；NC/ND 拒收。
 - 每场 ≥3 类视觉元素；数据场景必须配图表。
+
+## 九c、3D 建模与人物铁律（v4.2.0）
+
+新增 `modeler`（3D建模专家）。顺序是**先搜后建**：先由 `model-scout` 找现成 CC0 rigged 资产，
+搜不到或明显不达标才建，且禁止胶囊+球当人——人物必须有脸、有衣着、有骨骼动画。
+
+现成人物首选 `https://gobkit.com/api/free`（CC0，445 个，贴图含完整五官，2.2k–4.4k 面）。
+人群场景选**纯市民**（学生/店员/外卖/上班族），避开职业道具型（喇叭/牌子/伞）。
+
+五个必做的数值修正（漏一个画面就废）：
+
+1. 单位归一化 `unitScale = 1.72 / bbox高`（gobkit 模型只有 0.13，不换算就是彩色小点）
+2. 脚底落地 `position.y -= bbox.min.y`（原点在身体中心，否则人一半埋进地里像躺着）
+3. 朝向默认朝 **+Z**，**不要**再加 `Math.PI`（加了就全员背对镜头，用户会直接说「没有脸」）
+4. 动画选段：同库 Idle 姿态不一（有卧姿），人群用 `Walk` + `Special`（均站立）
+5. 确定性：`mixer.setTime(t + offset)`，禁 `Date.now` / `requestAnimationFrame`
+
+场景级连带坑：雾 `far` 必须大于最远主体距离（否则地标被吞成灰影）；人群要加
+`InstancedMesh` 接触阴影；地标底部必须有裙楼接地，腰宽:总高 ≈ 1:20～1:24。
+
+全量规则与验收清单见 `references/MODELING.md`。
 
 ## 九b、simcraft 整合（v4.1.0）
 
